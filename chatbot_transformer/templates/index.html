@@ -1,0 +1,67 @@
+
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <title>Lokálny Chatbot - Formulár</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f7f9fc; color: #111; }
+    .container { max-width: 800px; margin: 30px auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,0.06); }
+    label { display:block; margin-top:10px; font-weight:600; }
+    input[type="text"], input[type="number"], textarea { width:100%; padding:8px; margin-top:6px; border:1px solid #ddd; border-radius:4px; }
+    button { margin-top:12px; padding:10px 14px; border:none; background:#007bff; color:white; border-radius:6px; cursor:pointer; }
+    #responseBox { margin-top:18px; padding:12px; background:#f1f7ff; border-radius:6px; min-height:40px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Navrhovateľ elektroinštalácie — Chatbot</h2>
+    <form id="form">
+      <label>Typ budovy:</label>
+      <input type="text" name="typ_budovy" placeholder="napr. byt, rodinný dom">
+      <label>Počet miestností:</label>
+      <input type="number" name="pocet_miestnosti" placeholder="napr. 5">
+      <label>Rozloha (m²):</label>
+      <input type="number" name="rozloha_m2" placeholder="napr. 85">
+      <label>Napájanie:</label>
+      <input type="text" name="napajanie" placeholder="napr. jednofázové 230V">
+      <label>Špecifické požiadavky:</label>
+      <textarea name="specificke_poz" rows="3" placeholder="napr. EV nabíjačka, dielňa"></textarea>
+      <button type="submit">Odoslať</button>
+    </form>
+
+    <div id="responseBox">Odpoveď sa zobrazí tu...</div>
+    <hr>
+    <h3>Voľný chat</h3>
+    <input type="text" id="userInput" placeholder="Napíš otázku..." style="width:70%">
+    <button onclick="sendMessage()">Odoslať</button>
+    <div id="chatLogs" style="margin-top:12px;"></div>
+  </div>
+
+  <script>
+    document.getElementById('form').addEventListener('submit', async function(e){
+      e.preventDefault();
+      const form = e.target;
+      const formData = new FormData(form);
+      const res = await fetch('/formular', {
+        method: 'POST',
+        body: formData
+      });
+      const data = await res.json();
+      document.getElementById('responseBox').innerText = data.response;
+    });
+
+    async function sendMessage(){
+      const msg = document.getElementById('userInput').value;
+      if(!msg) return;
+      const form = new URLSearchParams();
+      form.append('msg', msg);
+      const res = await fetch('/get', { method:'POST', body: form });
+      const data = await res.json();
+      const logs = document.getElementById('chatLogs');
+      logs.innerHTML += `<div><strong>Vy:</strong> ${msg}</div><div><strong>Bot:</strong> ${data.response}</div><hr>`;
+      document.getElementById('userInput').value='';
+    }
+  </script>
+</body>
+</html>
